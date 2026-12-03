@@ -727,6 +727,18 @@ function initSlideshow() {
   const nextBtn = el("slideNext");
   if (prevBtn) prevBtn.addEventListener("click", () => showSlide(current - 1));
   if (nextBtn) nextBtn.addEventListener("click", () => showSlide(current + 1));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) {
+      return;
+    }
+    const modal = el("imageInfoModal");
+    if (modal && !modal.classList.contains("hidden")) return;
+    if (e.key === "ArrowLeft") showSlide(current - 1);
+    if (e.key === "ArrowRight") showSlide(current + 1);
+  });
 }
 
 function getPreviousCompletedUtcDate(daysBack = 1) {
