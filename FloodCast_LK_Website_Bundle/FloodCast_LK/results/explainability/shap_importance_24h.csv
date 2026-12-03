@@ -1,0 +1,27 @@
+feature,mean_absolute_shap
+num__discharge_m3s,2.994614
+cat__river_Kelani Ganga,0.62691134
+cat__river_Kalu Ganga,0.62338114
+cat__river_Mahaweli Ganga,0.6101561
+num__discharge_3d_mean,0.58045024
+num__day_cos,0.4588841
+cat__river_Kala Oya,0.44397506
+num__discharge_change_1d,0.3871142
+num__rainfall_7d_sum,0.38522196
+num__discharge_7d_mean,0.38004518
+cat__river_Nilwala Ganga,0.31381026
+num__humidity_mean_pct,0.24125426
+num__precipitation_mm,0.24105595
+num__rainfall_3d_sum,0.18867823
+cat__river_Gin Ganga,0.1671638
+cat__river_Walawe Ganga,0.1601247
+num__day_sin,0.1563515
+num__discharge_lag_1d,0.15195045
+num__rainfall_lag_1d,0.14725752
+num__temp_min_c,0.11434652
+num__rainfall_lag_2d,0.10255356
+num__temp_max_c,0.08930893
+num__rainfall_lag_3d,0.08565211
+num__wind_speed_max_kmh,0.076165706
+cat__river_Deduru Oya,0.0630974
+num__discharge_lag_2d,0.04732798

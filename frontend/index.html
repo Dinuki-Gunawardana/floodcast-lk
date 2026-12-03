@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FloodCast LK — Sri Lanka River High-Flow Risk Information</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("floodcast_theme");
+        document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  >
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#predict">Skip to Forecast</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand">
+        <svg class="brand-logo" viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
+          <rect width="44" height="44" rx="10" fill="#0c2d48"/>
+          <path d="M21 7 C25 8, 28 13, 29 19 C31 24, 30 31, 25 35 C20 38, 15 35, 14 29 C13 23, 15 16, 17 11 C18 9, 19 7, 21 7 Z" fill="#144272" stroke="#5eead4" stroke-width="1.4"/>
+          <path d="M18 14 C22 18, 17 22, 22 26 C26 29, 22 33, 19 36" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M31 12 A5 5 0 0 1 35 17" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M33 9 A8 8 0 0 1 38 17" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" opacity="0.75"/>
+        </svg>
+        <span class="brand-text">
+          <strong>FloodCast LK</strong>
+          <span>Independent Sri Lanka River High-Flow Research</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="primaryNav" class="primary-nav" aria-label="Primary navigation">
+        <a href="#home">Home</a>
+        <a href="#predict" class="nav-cta">Forecast</a>
+        <a href="#prepared">Be Prepared</a>
+        <a href="#about">About</a>
+        <a href="#research">Research</a>
+        <button type="button" class="theme-toggle-btn" id="themeToggle" aria-label="Switch to light mode" title="Toggle Dark/Light theme">
+          <span id="themeToggleIcon" aria-hidden="true">&#9728;&#65039;</span>
+          <span id="themeToggleText">Light</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- =================================================================== -->
+    <!-- 1. HOME                                                             -->
+    <!-- =================================================================== -->
+    <section id="home" class="hero-banner" aria-roledescription="carousel" aria-label="Sri Lankan river flooding photographs">
+      <div class="hero-media" id="heroSlideshow">
+        <figure class="slide active" data-pos="center" data-img-key="flood_ai_aerial_damage">
+          <img src="/static/assets/images/flood_ai_aerial_damage.jpg" alt="Illustrative AI-generated aerial view of flood damage showing collapsed roofs, debris, and muddy floodwater" loading="eager" decoding="async">
+        </figure>
+        <figure class="slide" data-pos="center" data-img-key="flood_town_street">
+          <img src="/static/assets/images/flood_town_street.jpg" alt="Floodwaters covering a town street and surrounding buildings in Sri Lanka" loading="eager" decoding="async">
+        </figure>
+        <figure class="slide" data-pos="center 35%" data-img-key="flood_people_bus_bike">
+          <img src="/static/assets/images/flood_people_bus_bike.jpg" alt="People and vehicles crossing a flooded road during heavy monsoon rain in Sri Lanka" loading="eager" decoding="async">
+        </figure>
+        <figure class="slide" data-pos="center" data-img-key="flood_ai_village">
+          <img src="/static/assets/images/flood_ai_village.jpg" alt="Illustrative AI-generated tropical village with partially submerged houses, red-tiled roofs, and palm trees" loading="eager" decoding="async">
+        </figure>
+        <div class="hero-scrim" aria-hidden="true"></div>
+      </div>
+
+      <button
+        type="button"
+        class="img-info-btn hero-img-info-btn"
+        id="heroImageInfoBtn"
+        data-img-key="flood_ai_aerial_damage"
+        aria-label="Image information and attribution"
+        title="Image information"
+      >&#9432;</button>
+
+      <div class="container hero-overlay-content">
+        <div class="hero-intro">
+          <h1>FloodCast LK</h1>
+          <p class="hero-subtitle">24–48 Hour River High-Flow Risk Estimates for Sri Lanka</p>
+          <p class="hero-desc">
+            FloodCast LK is an independent university research prototype that estimates short-term river
+            high-flow risk across eight major Sri Lankan rivers using hydro-meteorological data and
+            machine learning.
+          </p>
+          <div class="hero-actions">
+            <a href="#predict" class="btn btn-primary btn-lg">Check River High-Flow Risk</a>
+          </div>
+        </div>
+
+        <div class="hero-slide-controls">
+          <div class="slide-dots" id="slideDots" role="tablist" aria-label="Choose photograph"></div>
+          <div class="slide-arrows">
+            <button type="button" class="slide-btn-inline" id="slidePrev" aria-label="Previous photograph">&#10094;</button>
+            <button type="button" class="slide-btn-inline" id="slideNext" aria-label="Next photograph">&#10095;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Official Information and Emergency Contacts -->
+    <section id="official-info" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Authoritative Sources</span>
+            <h2>Official Information &amp; Emergency Contacts</h2>
+            <p class="section-subtitle">
+              FloodCast LK is an independent research prototype, not a government service. For official
+              flood warnings, river-level alerts, and emergency instructions, consult Sri Lankan authorities.
+            </p>
+          </div>
+        </div>
+
+        <div class="official-cards-grid">
+          <a href="https://www.dmc.gov.lk/" target="_blank" rel="noopener noreferrer" class="card official-link-card">
+            <h3>Disaster Management Centre</h3>
+            <p>Official disaster alerts, preparedness notices, and national emergency coordination.</p>
+            <span class="card-link-label">Visit dmc.gov.lk &rarr;</span>
+          </a>
+          <a href="https://www.meteo.gov.lk/" target="_blank" rel="noopener noreferrer" class="card official-link-card">
+            <h3>Department of Meteorology</h3>
+            <p>Official Sri Lanka rainfall forecasts, severe weather advisories, and warnings.</p>
+            <span class="card-link-label">Visit meteo.gov.lk &rarr;</span>
+          </a>
+          <a href="https://www.irrigation.gov.lk/" target="_blank" rel="noopener noreferrer" class="card official-link-card">
+            <h3>Irrigation Department</h3>
+            <p>Official river water-level monitoring and basin flood-gauge advisories.</p>
+            <span class="card-link-label">Visit irrigation.gov.lk &rarr;</span>
+          </a>
+        </div>
+
+        <div class="card emergency-panel">
+          <h3>Sri Lanka Emergency Contacts</h3>
+          <div class="emergency-grid">
+            <a href="tel:117" class="emergency-tile">
+              <span>Disaster Management Centre (DMC)</span>
+              <strong>117</strong>
+            </a>
+            <a href="tel:119" class="emergency-tile">
+              <span>Police Emergency</span>
+              <strong>119</strong>
+            </a>
+            <a href="tel:110" class="emergency-tile">
+              <span>Fire &amp; Rescue</span>
+              <strong>110</strong>
+            </a>
+            <a href="tel:1990" class="emergency-tile">
+              <span>Suwa Seriya Ambulance</span>
+              <strong>1990</strong>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Visual Context Split -->
+    <section class="section editorial-band" data-reveal>
+      <div class="container editorial-grid">
+        <figure class="editorial-media">
+          <img
+            src="/static/assets/images/flood_batticaloa_bridge.jpg"
+            alt="Flooded causeway and road surrounded by floodwaters in Batticaloa, Sri Lanka"
+            loading="lazy"
+            decoding="async"
+          >
+          <button
+            type="button"
+            class="img-info-btn"
+            data-img-key="flood_batticaloa_bridge"
+            aria-label="Image information and attribution"
+            title="Image information"
+          >&#9432;</button>
+        </figure>
+        <div class="editorial-copy">
+          <span class="section-kicker">Why Basin-Level Information Matters</span>
+          <h2>Understanding River High-Flow Conditions</h2>
+          <p>
+            During intense monsoon rainfall, river discharge can rise rapidly across Sri Lanka's wet-zone
+            and dry-zone basins. FloodCast LK pairs historical weather proxy records with modelled GloFAS
+            river discharge to help explore short-term high-flow probabilities 24 to 48 hours ahead.
+          </p>
+          <a href="#river-map" class="editorial-link">Explore monitored river locations on the map &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- How FloodCast Works (immediately before Forecast) -->
+    <section id="how-it-works" class="section section-alt how-it-works-compact">
+      <div class="container">
+        <div class="section-header" style="margin-bottom: 1rem;">
+          <div>
+            <h2>How FloodCast Works</h2>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="card step-card">
+            <div class="step-head">
+              <span class="step-num">01</span>
+              <h3>Select a river</h3>
+            </div>
+            <p>Choose one of the eight monitored Sri Lankan rivers.</p>
+          </article>
+          <article class="card step-card">
+            <div class="step-head">
+              <span class="step-num">02</span>
+              <h3>Get a forecast</h3>
+            </div>
+            <p>Use automatic data or enter measurements manually.</p>
+          </article>
+          <article class="card step-card">
+            <div class="step-head">
+              <span class="step-num">03</span>
+              <h3>Understand the result</h3>
+            </div>
+            <p>View the estimated 24-hour and 48-hour high-flow risk.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. FORECAST — VISUAL CENTRE OF THE WEBSITE                          -->
+    <!-- =================================================================== -->
+    <section id="predict" class="section section-alt forecast-hero-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">River High-Flow Forecast</span>
+            <h1>24-Hour &amp; 48-Hour River Forecast</h1>
+          </div>
+          <div class="segmented-control" role="tablist" aria-label="Forecast input mode">
+            <button type="button" class="seg-btn active" id="modeAutoBtn" role="tab" aria-selected="true" aria-controls="autoModePanel">
+              Automatic Forecast
+            </button>
+            <button type="button" class="seg-btn" id="modeManualBtn" role="tab" aria-selected="false" aria-controls="manualModePanel">
+              Manual Forecast
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Automatic Forecast Card -->
+        <div id="autoModePanel" class="card forecast-control-card" role="tabpanel" aria-labelledby="modeAutoBtn">
+          <div id="autoErrorBanner" class="alert alert-error hidden" role="alert" aria-live="polite">
+            <span id="autoErrorText"></span>
+            <button type="button" class="btn btn-secondary btn-sm inline-fallback-btn" id="openManualFallbackBtn">
+              Try Manual Forecast
+            </button>
+          </div>
+
+          <form id="autoPredictionForm" class="auto-form-layout" novalidate>
+            <div class="field">
+              <label for="autoRiverSelect">
+                River Basin <span class="req">*</span>
+              </label>
+              <select id="autoRiverSelect" name="river" required aria-describedby="autoRiverHelp autoRiverError">
+                <option value="">Choose one of the eight monitored rivers…</option>
+              </select>
+              <p class="field-help" id="autoRiverHelp">
+                Research high-flow reference: <strong id="autoSelectedRiverThreshold">Select a river</strong>
+                &nbsp;|&nbsp;
+                Weather proxy: <strong id="autoSelectedProxy">—</strong>
+                &nbsp;|&nbsp;
+                Data as of: <strong id="autoDataAsOf">Latest available on forecast</strong>
+              </p>
+              <p class="field-error" id="autoRiverError" aria-live="polite"></p>
+            </div>
+
+            <div class="auto-submit-wrap">
+              <button type="submit" class="btn btn-primary btn-lg" id="submitAutoBtn">
+                <span class="btn-label">Generate Forecast</span>
+                <span class="spinner hidden" id="autoSpinner" aria-hidden="true"></span>
+              </button>
+              <span class="form-status-text" id="autoStatusText" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <p class="small-note" style="margin-top: 0.9rem;">
+            Uses the latest complete Open-Meteo weather archive and GloFAS modelled discharge records available for the selected river.
+          </p>
+        </div>
+
+        <!-- Secondary Manual Forecast Panel -->
+        <div id="manualModePanel" class="card forecast-control-card hidden" role="tabpanel" aria-labelledby="modeManualBtn">
+          <div class="manual-toolbar">
+            <p class="field-help" style="margin: 0;">
+              <strong>Advanced:</strong> Manual input is intended for research and demonstration use.
+            </p>
+            <div class="demo-fill-group" aria-label="Optional sample inputs">
+              <button type="button" class="btn btn-ghost btn-sm" id="fillDrySample">Fill Dry-Day Example</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="fillHighFlowSample">Fill High-Flow Example</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="resetFormBtn">Clear Form</button>
+            </div>
+          </div>
+
+          <form id="predictionForm" novalidate>
+              <div id="formErrorBanner" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+              <fieldset class="form-section">
+                <legend>1. Basin &amp; Observation Date</legend>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="riverSelect">River Basin <span class="req">*</span></label>
+                    <select id="riverSelect" name="river" required aria-describedby="riverHelp riverError">
+                      <option value="">Select a river…</option>
+                    </select>
+                    <p class="field-help" id="riverHelp">
+                      Research high-flow reference: <strong id="selectedRiverThreshold">Select a river to view</strong>
+                    </p>
+                    <p class="field-error" id="riverError" aria-live="polite"></p>
+                  </div>
+
+                  <div class="field">
+                    <label for="observationDate">Observation Date (Day <em>t</em>) <span class="req">*</span></label>
+                    <input type="date" id="observationDate" name="observation_date" required aria-describedby="dateHelp dateError">
+                    <p class="field-help" id="dateHelp">Date of current-day measurements.</p>
+                    <p class="field-error" id="dateError" aria-live="polite"></p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-section">
+                <legend>2. Current-Day Measurements (Day <em>t</em>)</legend>
+                <div class="grid-3">
+                  <div class="field">
+                    <label for="tempMax">Maximum Temperature (°C) <span class="req">*</span></label>
+                    <input type="number" id="tempMax" name="temp_max_c" step="0.1" min="-10" max="55" required placeholder="e.g. 30.5" aria-describedby="tempMaxError">
+                    <p class="field-error" id="tempMaxError" aria-live="polite"></p>
+                  </div>
+
+                  <div class="field">
+                    <label for="tempMin">Minimum Temperature (°C) <span class="req">*</span></label>
+                    <input type="number" id="tempMin" name="temp_min_c" step="0.1" min="-10" max="50" required placeholder="e.g. 23.8" aria-describedby="tempMinError">
+                    <p class="field-error" id="tempMinError" aria-live="polite"></p>
+                  </div>
+
+                  <div class="field">
+                    <label for="precipNow">Current Precipitation (mm) <span class="req">*</span></label>
+                    <input type="number" id="precipNow" name="precipitation_mm" step="0.1" min="0" max="1000" required placeholder="e.g. 18.4" aria-describedby="precipNowError">
+                    <p class="field-error" id="precipNowError" aria-live="polite"></p>
+                  </div>
+
+                  <div class="field">
+                    <label for="windMax">Maximum Wind Speed (km/h) <span class="req">*</span></label>
+                    <input type="number" id="windMax" name="wind_speed_max_kmh" step="0.1" min="0" max="300" required placeholder="e.g. 16.2" aria-describedby="windMaxError">
+                    <p class="field-error" id="windMaxError" aria-live="polite"></p>
+                  </div>
+
+                  <div class="field">
+                    <label for="humidityMean">Mean Humidity (%) <span class="req">*</span></label>
+                    <input type="number" id="humidityMean" name="humidity_mean_pct" step="0.1" min="0" max="100" required placeholder="e.g. 82.0" aria-describedby="humidityError">
+                    <p class="field-error" id="humidityError" aria-live="polite"></p>
+                  </div>
+
+                  <div class="field">
+                    <label for="dischargeNow">Current River Discharge (m³/s) <span class="req">*</span></label>
+                    <input type="number" id="dischargeNow" name="discharge_m3s" step="0.01" min="0" max="50000" required placeholder="e.g. 145.5" aria-describedby="dischargeHelp dischargeNowError">
+                    <p class="field-help" id="dischargeHelp">Modelled GloFAS-style daily river discharge at day <em>t</em>.</p>
+                    <p class="field-error" id="dischargeNowError" aria-live="polite"></p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-section">
+                <legend>3. Previous Six Days History (<em>t-1</em> to <em>t-6</em>)</legend>
+                <div class="table-wrap">
+                  <table class="history-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Historical Day</th>
+                        <th scope="col">Rainfall (mm) <span class="req">*</span></th>
+                        <th scope="col">River Discharge (m³/s) <span class="req">*</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="historyTableBody"></tbody>
+                  </table>
+                </div>
+              </fieldset>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg" id="submitPredictBtn">
+                  <span class="btn-label">Generate Manual Forecast</span>
+                  <span class="spinner hidden" id="submitSpinner" aria-hidden="true"></span>
+                </button>
+                <span class="form-status-text" id="formStatusText" aria-live="polite"></span>
+              </div>
+            </form>
+        </div>
+
+        <!-- Forecast Results (Visually Dominant) -->
+        <div id="results" class="results-wrapper hidden" aria-live="polite">
+          <div class="results-top-bar">
+            <div>
+              <span class="section-kicker">Forecast Results</span>
+              <h2 id="resultsHeading">—</h2>
+              <p class="results-context-line" id="resultsContextLine"></p>
+            </div>
+            <button type="button" class="btn btn-secondary" id="newPredictionBtn">Check Another River</button>
+          </div>
+
+          <div class="combined-summary-banner" id="combinedSummaryBanner"></div>
+
+          <div class="results-grid">
+            <article class="card result-card dominant-card" id="card24h">
+              <div class="result-header">
+                <span class="horizon-badge">24-Hour Forecast</span>
+                <span class="risk-pill" id="badge24h">—</span>
+              </div>
+              <div class="prob-display">
+                <span class="prob-value" id="prob24h">—</span>
+                <span class="prob-caption" id="statusText24h">—</span>
+              </div>
+              <div class="prob-bar-track" aria-hidden="true">
+                <div class="prob-bar-fill" id="bar24h"></div>
+                <div class="prob-bar-marker" id="marker24h"></div>
+              </div>
+              <p class="threshold-inline">
+                Model classification threshold: <strong id="thresh24h">—</strong>
+              </p>
+            </article>
+
+            <article class="card result-card dominant-card" id="card48h">
+              <div class="result-header">
+                <span class="horizon-badge">48-Hour Forecast</span>
+                <span class="risk-pill" id="badge48h">—</span>
+              </div>
+              <div class="prob-display">
+                <span class="prob-value" id="prob48h">—</span>
+                <span class="prob-caption" id="statusText48h">—</span>
+              </div>
+              <div class="prob-bar-track" aria-hidden="true">
+                <div class="prob-bar-fill" id="bar48h"></div>
+                <div class="prob-bar-marker" id="marker48h"></div>
+              </div>
+              <p class="threshold-inline">
+                Model classification threshold: <strong id="thresh48h">—</strong>
+              </p>
+            </article>
+          </div>
+
+          <p class="small-note" style="margin-bottom: 1rem;">
+            These are machine-learning model estimates, not official flood warnings.
+          </p>
+
+          <!-- Compact Current Conditions -->
+          <div class="card conditions-card">
+            <h3>Current Conditions</h3>
+            <div class="conditions-grid five-col">
+              <div class="condition-item">
+                <span class="condition-label">Selected river</span>
+                <strong class="condition-value" id="resRiverName">—</strong>
+              </div>
+              <div class="condition-item">
+                <span class="condition-label">Modelled discharge</span>
+                <strong class="condition-value" id="resCurrentDischarge">—</strong>
+              </div>
+              <div class="condition-item">
+                <span class="condition-label">Research high-flow reference</span>
+                <strong class="condition-value" id="resRiverThreshold">—</strong>
+              </div>
+              <div class="condition-item">
+                <span class="condition-label">Weather proxy</span>
+                <strong class="condition-value" id="resWeatherProxy">—</strong>
+              </div>
+              <div class="condition-item">
+                <span class="condition-label">Data as of</span>
+                <strong class="condition-value" id="resObsDate">—</strong>
+              </div>
+            </div>
+            <p class="field-help" id="resDischargeComparison"></p>
+          </div>
+
+          <!-- Compact Result Explanation + Data Details -->
+          <div class="expandables-stack">
+            <details class="card result-details" open>
+              <summary>Understanding this forecast</summary>
+              <div class="details-body">
+                <p>
+                  High-flow risk refers to the possibility of river discharge exceeding the research-derived
+                  high-flow reference used by FloodCast LK. This does not directly indicate whether a
+                  particular street, property or home will flood.
+                </p>
+                <p>
+                  The 48-hour forecast considers a longer future period and can therefore differ from the
+                  24-hour result, even when current discharge is below the river's reference level.
+                </p>
+              </div>
+            </details>
+
+            <details class="card result-details hidden" id="autoDataDetails">
+              <summary>Data source &amp; retrieval details</summary>
+              <div class="details-body">
+                <div class="notice-banner notice-warning" id="autoDelayNotice"></div>
+                <div class="provenance-grid">
+                  <div>
+                    <dl class="provenance-list">
+                      <div><dt>Data as of</dt><dd id="provObsDate">—</dd></div>
+                      <div><dt>Seven-Day Input Window</dt><dd id="provDateRange">—</dd></div>
+                      <div><dt>Weather Proxy &amp; Coordinates</dt><dd id="provWeatherProxy">—</dd></div>
+                      <div><dt>River Coordinates (GloFAS Grid)</dt><dd id="provRiverCoords">—</dd></div>
+                      <div><dt>Weather Source</dt><dd id="provWeatherSource">—</dd></div>
+                      <div><dt>Discharge Source</dt><dd id="provDischargeSource">—</dd></div>
+                    </dl>
+                  </div>
+                  <div>
+                    <h4 class="subcard-title">Retrieved Day <em>t</em> Measurements</h4>
+                    <dl class="provenance-list compact" id="provRawInputs"></dl>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SRI LANKA RIVER MONITORING MAP                                      -->
+    <!-- =================================================================== -->
+    <section id="river-map" class="section map-section" data-reveal>
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Environmental Monitoring</span>
+            <h2>Sri Lanka River Monitoring Map</h2>
+            <p class="section-subtitle">
+              Explore the eight river locations monitored by FloodCast LK and view available
+              environmental monitoring information and rainfall estimates.
+            </p>
+          </div>
+          <div class="map-toolbar">
+            <label class="map-toggle-chip">
+              <input type="checkbox" id="toggleRiverMarkers" checked>
+              <span>River Reference Locations</span>
+            </label>
+            <label class="map-toggle-chip">
+              <input type="checkbox" id="toggleRainfallLayer">
+              <span>Satellite-Estimated Rainfall</span>
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="resetMapViewBtn">
+              Reset Map View
+            </button>
+          </div>
+        </div>
+
+        <div class="map-layout">
+          <div class="map-canvas-panel">
+            <!-- Map container always retains natural geographical colours -->
+            <div
+              id="leafletRiverMap"
+              class="leaflet-map-box"
+              role="region"
+              aria-label="Interactive geographical map of Sri Lanka showing eight monitored river reference locations"
+            ></div>
+
+            <div id="rainfallNotice" class="map-rainfall-bar hidden">
+              <div class="rainfall-bar-head">
+                <div>
+                  <strong>Satellite-Estimated Rainfall</strong>
+                  <span class="small-note" id="rainfallDateLabel">—</span>
+                </div>
+                <span class="small-note">Satellite-estimated rainfall based on NASA GPM IMERG (mm/hr)</span>
+              </div>
+              <img
+                src="https://gibs.earthdata.nasa.gov/legends/GPM_Precipitation_Rate_H.svg"
+                alt="NASA GPM IMERG Precipitation Rate legend (mm/hr)"
+                class="gibs-legend-img"
+                loading="lazy"
+              >
+              <p class="small-note hidden" id="rainfallErrorNote">
+                Rainfall data is currently unavailable.
+              </p>
+            </div>
+
+            <div class="map-legend" aria-label="Map legend">
+              <div class="legend-item">
+                <span class="legend-dot ref-marker"></span>
+                <span>Approximate river location (research reference)</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="map-detail-panel" id="mapDetailPanel" aria-live="polite">
+            <div class="map-detail-header">
+              <h3 id="mapRiverName">Select a river location</h3>
+              <p class="map-area-subtitle hidden" id="mapAreaSubtitle"></p>
+              <p class="small-note" id="mapRiverCoords">
+                Click any of the eight markers on the map to view location details.
+              </p>
+            </div>
+
+            <div class="env-data-block hidden" id="mapYesterdayBlock">
+              <h4 class="env-block-title" id="mapPrevDayHeading">Yesterday</h4>
+              <div class="env-item hidden" id="mapDischargeItem">
+                <span class="env-label">River discharge</span>
+                <div class="env-discharge-row">
+                  <strong id="mapModelledDischarge">—</strong>
+                </div>
+                <span class="small-note">Modelled estimate &bull; Source: Open-Meteo Flood API (GloFAS)</span>
+              </div>
+              <div class="env-item hidden" id="mapRainfallItem">
+                <span class="env-label">Rainfall</span>
+                <div class="env-discharge-row">
+                  <strong id="mapImergRainfall">—</strong>
+                </div>
+                <span class="small-note">Satellite-estimated &bull; Source: NASA GPM IMERG</span>
+              </div>
+            </div>
+
+            <div class="map-about-block hidden" id="mapAboutBlock">
+              <h4 class="env-block-title">About this location</h4>
+              <p class="small-note" id="mapAboutLocationText"></p>
+            </div>
+
+            <div class="map-detail-actions">
+              <button type="button" class="btn btn-primary" id="mapSelectForecastBtn" disabled>
+                Open Forecast
+              </button>
+            </div>
+
+            <p class="small-note" style="margin-top: 0.85rem;">
+              River discharge shown here is a modelled estimate, not a direct measurement from a river gauge.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. BE PREPARED                                                      -->
+    <!-- =================================================================== -->
+    <section id="prepared" class="section" data-reveal>
+      <div class="container">
+        <div class="prepared-editorial-split">
+          <div>
+            <span class="section-kicker">Public Safety Guidance</span>
+            <h2>Be Prepared</h2>
+            <p class="section-subtitle">
+              Practical flood safety guidance based on Sri Lanka Disaster Management Centre (DMC) advisories.
+              FloodCast LK is a research project and does not operate emergency services.
+            </p>
+            <div style="margin-top: 1rem;">
+              <a href="https://www.dmc.gov.lk/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                Official DMC Guidance &rarr;
+              </a>
+            </div>
+          </div>
+          <figure class="prepared-photo-frame">
+            <img
+              src="/static/assets/images/flood_rescue_monsoon.jpg"
+              alt="Emergency rescue team assisting a resident through floodwaters during monsoon flooding in Sri Lanka"
+              loading="lazy"
+              decoding="async"
+            >
+            <button
+              type="button"
+              class="img-info-btn"
+              data-img-key="flood_rescue_monsoon"
+              aria-label="Image information and attribution"
+              title="Image information"
+            >&#9432;</button>
+          </figure>
+        </div>
+
+        <div class="prepared-grid">
+          <article class="card info-panel">
+            <h3>Before a flood</h3>
+            <ul class="clean-list">
+              <li>Monitor official weather advisories and river-level alerts from Sri Lankan authorities.</li>
+              <li>Prepare an emergency kit with clean drinking water, non-perishable food, medicines, torch, and important documents in waterproof packaging.</li>
+              <li>Identify safe higher ground and evacuation routes for your neighbourhood.</li>
+            </ul>
+          </article>
+
+          <article class="card info-panel">
+            <h3>During a flood</h3>
+            <ul class="clean-list">
+              <li>Move to higher ground immediately if advised by local authorities or if water levels begin rising rapidly.</li>
+              <li>Never walk, swim, or drive through moving floodwaters or flooded bridges.</li>
+              <li>Switch off main electricity and gas supplies before evacuating if it is safe to do so.</li>
+            </ul>
+          </article>
+
+          <article class="card info-panel">
+            <h3>After a flood</h3>
+            <ul class="clean-list">
+              <li>Return home only after authorities confirm the area is safe.</li>
+              <li>Avoid contact with floodwater, damaged power lines, and structurally weakened buildings.</li>
+              <li>Boil or use safe bottled drinking water until local water supplies are declared safe.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="card emergency-panel" style="margin-top: 1.25rem;">
+          <h3>Emergency Contacts</h3>
+          <div class="emergency-grid">
+            <a href="tel:117" class="emergency-tile"><span>DMC Emergency</span><strong>117</strong></a>
+            <a href="tel:119" class="emergency-tile"><span>Police Emergency</span><strong>119</strong></a>
+            <a href="tel:110" class="emergency-tile"><span>Fire &amp; Rescue</span><strong>110</strong></a>
+            <a href="tel:1990" class="emergency-tile"><span>Suwa Seriya Ambulance</span><strong>1990</strong></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. ABOUT                                                            -->
+    <!-- =================================================================== -->
+    <section id="about" class="section section-alt">
+      <div class="container">
+        <div class="prepared-editorial-split">
+          <div>
+            <span class="section-kicker">System Information</span>
+            <h2>About FloodCast LK</h2>
+            <p class="section-subtitle">
+              What FloodCast LK does, monitored rivers, data sources, limitations, and project credits.
+            </p>
+          </div>
+          <figure class="prepared-photo-frame">
+            <img
+              src="/static/assets/images/flood_bicycle_commuter.jpg"
+              alt="Resident pushing a bicycle along a flooded road in Sri Lanka"
+              loading="lazy"
+              decoding="async"
+            >
+            <button
+              type="button"
+              class="img-info-btn"
+              data-img-key="flood_bicycle_commuter"
+              aria-label="Image information and attribution"
+              title="Image information"
+            >&#9432;</button>
+          </figure>
+        </div>
+
+        <div class="about-accordion-stack">
+          <details class="card about-accordion" open>
+            <summary>What FloodCast LK is</summary>
+            <div class="details-body">
+              <p>
+                FloodCast LK is a final-year university research prototype for explainable 24-hour and
+                48-hour river high-flow risk forecasting across eight major Sri Lankan river basins.
+                It estimates the probability of river discharge exceeding a basin's historical high-flow
+                reference using either automatic API data or manual measurements.
+              </p>
+            </div>
+          </details>
+
+          <details class="card about-accordion">
+            <summary>The eight monitored rivers &amp; data sources</summary>
+            <div class="details-body">
+              <p>
+                <strong>Weather:</strong> Open-Meteo Historical Weather Archive (nearest-city geographic proxies).<br>
+                <strong>River discharge:</strong> Open-Meteo Flood API providing modelled GloFAS discharge (not direct physical river-gauge observations).
+              </p>
+              <div class="basin-chip-grid" style="margin-top: 0.75rem;">
+                <div class="basin-chip"><div><strong>Deduru Oya</strong><span>Proxy: Puttalam</span></div><span class="chip-thresh">101.71 m³/s</span></div>
+                <div class="basin-chip"><div><strong>Gin Ganga</strong><span>Proxy: Galle</span></div><span class="chip-thresh">80.21 m³/s</span></div>
+                <div class="basin-chip"><div><strong>Kala Oya</strong><span>Proxy: Puttalam</span></div><span class="chip-thresh">49.35 m³/s</span></div>
+                <div class="basin-chip"><div><strong>Kalu Ganga</strong><span>Proxy: Kalutara</span></div><span class="chip-thresh">351.61 m³/s</span></div>
+                <div class="basin-chip"><div><strong>Kelani Ganga</strong><span>Proxy: Colombo</span></div><span class="chip-thresh">296.17 m³/s</span></div>
+                <div class="basin-chip"><div><strong>Mahaweli Ganga</strong><span>Proxy: Polonnaruwa</span></div><span class="chip-thresh">412.62 m³/s</span></div>
+                <div class="basin-chip"><div><strong>Nilwala Ganga</strong><span>Proxy: Matara</span></div><span class="chip-thresh">66.19 m³/s</span></div>
+                <div class="basin-chip"><div><strong>Walawe Ganga</strong><span>Proxy: Hambantota</span></div><span class="chip-thresh">134.83 m³/s</span></div>
+              </div>
+            </div>
+          </details>
+
+          <details class="card about-accordion">
+            <summary>What the system can and cannot do &amp; technical details</summary>
+            <div class="details-body">
+              <p>
+                <strong>Can do:</strong> Estimate short-term (24h and 48h) probabilities of high-flow river
+                conditions from 18 engineered weather, lag, rolling, and seasonal features plus river identity,
+                using saved XGBoost pipelines (thresholds: <strong>0.71</strong> for 24h, <strong>0.62</strong> for 48h).
+              </p>
+              <p>
+                <strong>Cannot do:</strong> Predict street-level inundation depth, property damage, or evacuation
+                zones, or replace real-time river-gauge monitoring and official warnings.
+              </p>
+            </div>
+          </details>
+
+          <details id="limitations" class="card about-accordion">
+            <summary>Important limitations</summary>
+            <div class="details-body">
+              <ul class="clean-list two-col-list">
+                <li>Research-based high-flow estimate, not an official flood warning.</li>
+                <li>GloFAS discharge is modelled rather than direct gauge observation.</li>
+                <li>Weather proxy cities are not verified hydrological catchment boundaries.</li>
+                <li>Archive and Flood API data may have reporting delays.</li>
+                <li>Sudden local rainfall events may be harder to anticipate.</li>
+                <li>Predictions rely strongly on current flow and reflect near-term persistence best.</li>
+                <li>Historical test performance does not guarantee individual future accuracy.</li>
+                <li>Manual predictions depend on user-entered data quality.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. RESEARCH (EXPLAINABILITY + PERFORMANCE)                          -->
+    <!-- =================================================================== -->
+    <section id="research" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Academic Evaluation</span>
+            <h2>Research: Explainability &amp; Model Performance</h2>
+            <p class="section-subtitle">
+              Global SHAP feature importance and held-out chronological test-set evaluation results.
+            </p>
+          </div>
+        </div>
+
+        <!-- Model Explainability -->
+        <div class="research-subsection" id="explainability">
+          <div class="section-header">
+            <div>
+              <h3>Model Explainability</h3>
+              <p class="section-subtitle">
+                FloodCast LK uses XGBoost classification models and SHAP TreeExplainer to understand
+                which features generally influence predictions across the evaluation dataset.
+              </p>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Select SHAP horizon">
+              <button type="button" class="seg-btn active" data-shap-horizon="both">Side-by-Side</button>
+              <button type="button" class="seg-btn" data-shap-horizon="24h">24-Hour Only</button>
+              <button type="button" class="seg-btn" data-shap-horizon="48h">48-Hour Only</button>
+            </div>
+          </div>
+
+          <div class="notice-banner notice-neutral" style="margin-bottom: 1.25rem;">
+            These are global model explanations across the evaluation data and do not explain one individual prediction.
+          </div>
+
+          <div class="shap-grid" id="shapGrid">
+            <div class="card chart-card" id="shapCard24h">
+              <div class="chart-header">
+                <h4>24-Hour Model — Top 6 Features</h4>
+                <span class="chart-unit">Mean |SHAP value|</span>
+              </div>
+              <div id="shapChart24h" class="bar-chart"></div>
+            </div>
+
+            <div class="card chart-card" id="shapCard48h">
+              <div class="chart-header">
+                <h4>48-Hour Model — Top 6 Features</h4>
+                <span class="chart-unit">Mean |SHAP value|</span>
+              </div>
+              <div id="shapChart48h" class="bar-chart"></div>
+            </div>
+          </div>
+
+          <details class="card result-details" style="margin-top: 1rem;">
+            <summary>Show all features (26 transformed model inputs)</summary>
+            <div class="details-body">
+              <div class="shap-grid">
+                <div>
+                  <h4 class="subcard-title">24-Hour Model — All Features</h4>
+                  <div id="shapAll24h" class="bar-chart"></div>
+                </div>
+                <div>
+                  <h4 class="subcard-title">48-Hour Model — All Features</h4>
+                  <div id="shapAll48h" class="bar-chart"></div>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Model Performance -->
+        <div class="research-subsection" id="performance">
+          <div class="section-header">
+            <div>
+              <h3>Model Performance</h3>
+              <p class="section-subtitle">
+                Evaluated on the held-out chronological test set. These historical benchmark results do not
+                guarantee accuracy for an individual future forecast.
+              </p>
+            </div>
+          </div>
+
+          <div class="metrics-overview-grid" id="overallMetricsGrid"></div>
+
+          <div class="card metric-guide-card">
+            <h4>Understanding These Metrics</h4>
+            <div class="metric-guide-grid">
+              <div><strong>Precision</strong><p>When the model predicts high-flow risk, how often is that prediction correct?</p></div>
+              <div><strong>Recall</strong><p>Of the high-flow cases that actually occurred, how many did the model identify?</p></div>
+              <div><strong>F1 Score</strong><p>A balance between precision and recall.</p></div>
+              <div><strong>PR-AUC</strong><p>How well the model separates high-flow and normal cases across probability thresholds.</p></div>
+            </div>
+          </div>
+
+          <details class="card result-details" style="margin-top: 1rem;">
+            <summary>View per-river test-set results</summary>
+            <div class="details-body">
+              <div class="table-card-header">
+                <h4 class="subcard-title">Per-River Test-Set Results</h4>
+                <div class="segmented-control" role="group" aria-label="Filter per-river results by horizon">
+                  <button type="button" class="seg-btn active" data-perf-filter="24-hour">24-Hour</button>
+                  <button type="button" class="seg-btn" data-perf-filter="48-hour">48-Hour</button>
+                  <button type="button" class="seg-btn" data-perf-filter="all">All</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">River</th>
+                      <th scope="col">Horizon</th>
+                      <th scope="col">Samples</th>
+                      <th scope="col">Actual Pos.</th>
+                      <th scope="col">Pred. Pos.</th>
+                      <th scope="col">Precision</th>
+                      <th scope="col">Recall</th>
+                      <th scope="col">F1 Score</th>
+                      <th scope="col">PR-AUC</th>
+                    </tr>
+                  </thead>
+                  <tbody id="perRiverTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+          <svg class="brand-logo" viewBox="0 0 44 44" width="34" height="34" aria-hidden="true">
+            <rect width="44" height="44" rx="10" fill="#144272"/>
+            <path d="M21 7 C25 8, 28 13, 29 19 C31 24, 30 31, 25 35 C20 38, 15 35, 14 29 C13 23, 15 16, 17 11 C18 9, 19 7, 21 7 Z" fill="#0c2d48" stroke="#5eead4" stroke-width="1.4"/>
+            <path d="M18 14 C22 18, 17 22, 22 26 C26 29, 22 33, 19 36" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M31 12 A5 5 0 0 1 35 17" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <strong>FloodCast LK</strong>
+        </div>
+        <p>Explainable 24–48 Hour River Flood-Risk Forecasting for Sri Lanka</p>
+        <p class="footer-note">Not an official flood warning system.</p>
+      </div>
+
+      <div class="footer-col">
+        <strong>Navigation</strong>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#predict">Forecast</a></li>
+          <li><a href="#prepared">Be Prepared</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#research">Research</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <strong>Official Authorities</strong>
+        <ul>
+          <li><a href="https://www.dmc.gov.lk/" target="_blank" rel="noopener noreferrer">Disaster Management Centre</a></li>
+          <li><a href="https://www.meteo.gov.lk/" target="_blank" rel="noopener noreferrer">Department of Meteorology</a></li>
+          <li><a href="https://www.irrigation.gov.lk/" target="_blank" rel="noopener noreferrer">Irrigation Department</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <div class="img-modal-backdrop hidden" id="imageInfoModal" role="dialog" aria-modal="true" aria-labelledby="imgModalTitle">
+    <div class="img-modal-card">
+      <div class="img-modal-header">
+        <div>
+          <span class="img-modal-kicker" id="imgModalBadge">Image Information</span>
+          <h3 id="imgModalTitle">—</h3>
+        </div>
+        <button type="button" class="img-modal-close" id="imgModalCloseBtn" aria-label="Close image information">&times;</button>
+      </div>
+      <dl class="img-modal-meta">
+        <div>
+          <dt>Creator / Status</dt>
+          <dd id="imgModalCreator">—</dd>
+        </div>
+        <div>
+          <dt>Source</dt>
+          <dd id="imgModalSource">—</dd>
+        </div>
+        <div>
+          <dt>Licence</dt>
+          <dd id="imgModalLicence">—</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
